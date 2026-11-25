@@ -8,8 +8,6 @@ Give it a URL. It finds every archived capture of that page, scores how complete
 each one is, screenshots the best few per year, and builds a contact sheet where
 you tick the captures to keep.
 
-Every request the browser makes is answered from your archive. Nothing on the
-live web can leak into a screenshot.
 
 ## Requirements
 
