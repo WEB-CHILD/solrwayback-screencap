@@ -6,3 +6,4 @@ dist/
 .pytest_cache/
 screencap-output/
 .DS_Store
+/shots/

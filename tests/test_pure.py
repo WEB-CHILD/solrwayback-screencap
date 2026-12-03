@@ -1,6 +1,6 @@
 from swcap.archive import normalise_url, solr_phrase
 from swcap.rendering import archive_url, inject_ruffle
-from swcap.scoring import bare, capture_query, shortlist
+from swcap.scoring import bare, capture_query, combine, shortlist
 
 BASE = "http://localhost:8080/solrwayback"
 
@@ -60,3 +60,11 @@ def test_archive_url():
         f"{BASE}/services/web/{date}/http://example.com/img/a.gif?b=1"
     playback = f"{BASE}/services/web/{date}/http://example.com/"
     assert archive_url(BASE, date, origin, playback) == playback
+
+
+def test_page_without_flash_gets_no_free_points():
+    assert combine(0, 0, None) == 0
+    assert abs(combine(1, 1, None) - 1) < 1e-9
+    assert abs(combine(0.8, 0.6, None) - 0.725) < 1e-9
+    assert abs(combine(0.8, 0.6, 1) - 0.78) < 1e-9
+    assert abs(combine(0.8, 0.6, 0) - 0.58) < 1e-9

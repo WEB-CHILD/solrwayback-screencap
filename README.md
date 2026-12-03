@@ -95,6 +95,13 @@ score = 0.5 x share of the page's resources found in the archive
       + 0.2 x share of referenced Flash files found
 ```
 
+If a page names no Flash files, the Flash part is left out:
+
+```
+score = 0.625 x share of the page's resources found in the archive
+      + 0.375 x share of resources crawled within 30 days of the page
+```
+
 The numbers come from SolrWayback's `timestampsforpage` service. The score only
 decides what gets rendered. Choose the final captures by looking at them: Flash
 inside frames, for example, is invisible to the score.

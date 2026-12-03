@@ -7,6 +7,11 @@ the page's crawl date:
     score = 0.5 x share of resources found
           + 0.3 x share of resources crawled within 30 days of the page
           + 0.2 x share of referenced Flash files found
+
+A page that references no Flash has no Flash share to measure, so that weight is
+divided between the other two in the same 5:3 proportion:
+
+    score = 0.625 x share found + 0.375 x share within 30 days
 """
 
 import collections
@@ -40,6 +45,13 @@ def bare(url):
     return re.sub(r"^https?://", "", url.lower()).replace(":80/", "/").split("?")[0]
 
 
+def combine(found_share, within_30d, swf_share):
+    """Weighted score; swf_share is None when the page references no Flash."""
+    if swf_share is None:
+        return 0.625 * found_share + 0.375 * within_30d
+    return 0.5 * found_share + 0.3 * within_30d + 0.2 * swf_share
+
+
 def score_capture(sw, doc):
     page = sw.timestamps_for_page(doc["source_file_path"], doc["source_file_offset"])
     raw = sw.download_raw(doc["source_file_path"], doc["source_file_offset"])
@@ -55,9 +67,8 @@ def score_capture(sw, doc):
     swfs = {ref.decode("latin-1") for ref in SWF_REF.findall(raw)}
     swf_found = sum(any(h.endswith(bare(s).lstrip("./")) for h in harvested)
                     for s in swfs)
-    swf_share = swf_found / len(swfs) if swfs else 1
 
-    score = 0.5 * found_share + 0.3 * within_30d + 0.2 * swf_share
+    score = combine(found_share, within_30d, swf_found / len(swfs) if swfs else None)
     return {
         "year": str(doc["wayback_date"])[:4],
         "wayback_date": doc["wayback_date"],
